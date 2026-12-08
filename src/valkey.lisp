@@ -1,104 +1,57 @@
 (in-package #:cache-parity)
 
-;;; RESP3 over a character (or bivalent) socket. cache-backend-redis
-;;; write-string / read-line the stream.
+;;; The live canary talks to Valkey through cache-backend-redis itself: it
+;;; connects (:host / :port), sends HELLO 3 and owns the binary UTF-8 RESP3
+;;; codec. The same scenario runs against the in-memory cache, and the two
+;;; must give the same answers.
 
-(defun %ascii-write (binary-stream string)
-  (loop for c across string
-        do (write-byte (char-code c) binary-stream))
-  (force-output binary-stream))
+(defun call-with-redis-cache (fn &key (host *cache-host*) (port *cache-port*))
+  (cache-backend-redis:with-redis-cache (cache :host host :port port
+                                               :connect-timeout 2)
+    (funcall fn cache)))
 
-(defun %ascii-read-line (binary-stream)
-  (let ((out (make-array 0 :element-type 'character :adjustable t :fill-pointer 0)))
-    (loop for b = (read-byte binary-stream)
-          do (cond
-               ((= b 13)
-                (let ((n (read-byte binary-stream)))
-                  (unless (= n 10)
-                    (error 'cache-protocol:cache-error
-                           :message "RESP CRLF missing LF"))
-                  (return (coerce out 'string))))
-               ((= b 10)
-                (return (coerce out 'string)))
-               (t (vector-push-extend (code-char b) out))))))
+(defun %key (run suffix)
+  (format nil "parity:~a:~a" run suffix))
 
-(defun %ascii-read-n (binary-stream n)
-  (let ((s (make-string n)))
-    (dotimes (i n s)
-      (setf (char s i) (code-char (read-byte binary-stream))))))
-
-(defun decode-resp3-binary (stream)
-  "RESP3 decode from an (unsigned-byte 8) socket. Mirrors cache-backend-redis."
-  (let* ((line (%ascii-read-line stream))
-         (type (if (plusp (length line)) (char line 0)
-                   (error 'cache-protocol:cache-error
-                          :message "empty RESP3 line")))
-         (rest (subseq line 1)))
-    (ecase type
-      (#\+ (cache-backend-redis:make-resp-simple-string rest))
-      (#\- (cache-backend-redis:make-resp-error rest))
-      (#\: (parse-integer rest :junk-allowed t))
-      (#\$
-       (let ((n (parse-integer rest :junk-allowed t)))
-         (if (or (null n) (< n 0))
-             :resp-null
-             (prog1 (%ascii-read-n stream n)
-               (%ascii-read-line stream)))))
-      (#\*
-       (let ((n (parse-integer rest :junk-allowed t)))
-         (if (or (null n) (< n 0))
-             :resp-null
-             (loop repeat n collect (decode-resp3-binary stream)))))
-      (#\_ :resp-null)
-      (#\#
-       (cond
-         ((or (string-equal rest "t") (string= rest "t")) :resp-true)
-         ((or (string-equal rest "f") (string= rest "f")) :resp-false)
-         (t (error 'cache-protocol:cache-error
-                   :message (format nil "bad RESP3 bool ~s" rest)))))
-      (#\,
-       (let* ((*read-default-float-format* 'double-float)
-              (n (read-from-string rest)))
-         (float n 1.0d0)))
-      (#\%
-       (let ((n (parse-integer rest :junk-allowed t)))
-         (cache-backend-redis:make-resp-map
-          (loop repeat n
-                collect (cons (decode-resp3-binary stream)
-                              (decode-resp3-binary stream))))))
-      (#\~
-       (let ((n (parse-integer rest :junk-allowed t)))
-         (cache-backend-redis:make-resp-set
-          (loop repeat n collect (decode-resp3-binary stream))))))))
-
-(defun make-binary-send-fn (stream)
-  (lambda (parts)
-    (%ascii-write stream (cache-backend-redis:encode-resp3-command parts))
-    (decode-resp3-binary stream)))
-
-(defun call-with-redis-cache (fn &key (host *cache-host*)
-                                   (port *cache-port*))
-  (let ((sock (usocket:socket-connect host port
-                                      :timeout 2
-                                      :element-type '(unsigned-byte 8))))
+(defun cache-scenario (cache)
+  "Run the parity steps on CACHE (any cache-protocol backend). → plist of
+   what each step returned or signalled."
+  (let* ((run (format nil "~d-~d" (get-universal-time) (random 1000000)))
+         (k (%key run "k"))
+         (n (%key run "n"))
+         (utf8 (%key run "ключ-é-☃"))
+         (fresh (%key run "fresh"))
+         (bad (%key run "bad")))
     (unwind-protect
-         (let ((cache (cache-backend-redis:make-redis-cache-backend
-                       :send-fn (make-binary-send-fn
-                                 (usocket:socket-stream sock)))))
-           (funcall fn cache))
-      (ignore-errors (usocket:socket-close sock)))))
+         (list
+          :get (progn (cache-protocol:cache-put cache k "v1")
+                      (cache-protocol:cache-get cache k))
+          :cas (cache-protocol:cache-cas cache k "v1" "v2")
+          :after (cache-protocol:cache-get cache k)
+          :incr-1 (cache-protocol:cache-incr cache n)
+          :incr-3 (cache-protocol:cache-incr cache n :delta 2)
+          :utf8 (progn (cache-protocol:cache-put cache utf8 "значение ☃ é 𝄞")
+                       (cache-protocol:cache-get cache utf8))
+          :cas-create (cache-protocol:cache-cas cache fresh nil "new" :ttl 60)
+          :cas-create-after (cache-protocol:cache-get cache fresh)
+          :cas-mismatch (handler-case
+                            (progn (cache-protocol:cache-cas cache fresh "nope" "x")
+                                   :no-error)
+                          (cache-protocol:cache-cas-mismatch () :mismatch))
+          :incr-not-integer (progn
+                              (cache-protocol:cache-put cache bad "abc")
+                              (handler-case
+                                  (progn (cache-protocol:cache-incr cache bad)
+                                         :no-error)
+                                (cache-protocol:cache-error () :cache-error)))
+          :missing (cache-protocol:cache-get cache (%key run "missing")))
+      (dolist (key (list k n utf8 fresh bad))
+        (ignore-errors (cache-protocol:cache-delete cache key))))))
 
 (defun cache-get-put-incr-cas ()
-  (call-with-redis-cache
-   (lambda (cache)
-     (let* ((k (format nil "parity:~d" (get-universal-time)))
-            (n (format nil "~a:n" k)))
-       (cache-protocol:cache-put cache k "v1")
-       (let ((got (cache-protocol:cache-get cache k))
-             (cas (cache-protocol:cache-cas cache k "v1" "v2"))
-             (after (cache-protocol:cache-get cache k))
-             (one (cache-protocol:cache-incr cache n))
-             (three (cache-protocol:cache-incr cache n :delta 2)))
-         (cache-protocol:cache-delete cache k)
-         (cache-protocol:cache-delete cache n)
-         (list :get got :cas cas :after after :incr-1 one :incr-3 three))))))
+  "The parity scenario against live Valkey."
+  (call-with-redis-cache #'cache-scenario))
+
+(defun memory-scenario ()
+  "The parity scenario against cache-protocol's in-memory cache."
+  (cache-scenario (cache-protocol:make-in-memory-ttl-cache)))

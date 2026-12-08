@@ -8,6 +8,8 @@
            #:valkey-reachable-p
            #:call-with-redis-cache
            #:cache-get-put-incr-cas
+           #:cache-scenario
+           #:memory-scenario
            #:print-matrix))
 
 (in-package #:cache-parity)
