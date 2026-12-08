@@ -1,10 +1,10 @@
 (defsystem "cache-parity"
-  :version "0.1.0"
+  :version "0.1.1"
   :description "Interop canary: cache-backend-redis vs dockerized Valkey/Redis"
   :author "egao1980"
   :license "MIT"
-  :depends-on ("cache-protocol"
-               "cache-backend-redis"
+  :depends-on ((:version "cache-protocol" "0.2.0")
+               (:version "cache-backend-redis" "0.3.0")
                "usocket"
                "uiop")
   :serial t

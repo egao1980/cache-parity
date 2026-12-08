@@ -1,0 +1,76 @@
+;;; cl-repo.lock -- auto-generated, do not edit
+((:system "alexandria" :version "1.0.1" :index-digest
+  "sha256:bf8a088cb72d10749fba2ad60f9896e47b2e7dd93a2bd590ff02bf214d04ed09"
+  :registry "https://ghcr.io")
+ (:system "babel" :version "0.5.0" :index-digest
+  "sha256:d983791b1f2b1116fc23e003dede3beb0df1546bdf3872d35153be2d1e47e013"
+  :registry "https://ghcr.io")
+ (:system "bordeaux-threads" :version "0.9.4" :index-digest
+  "sha256:d8a0e4c91b78100a7b11595c2b954ab34c0ed2650686bedf5ee3b6b6fcb446f3"
+  :registry "https://ghcr.io")
+ (:system "cache-backend-redis" :version "0.3.0" :index-digest
+  "sha256:5acad4ee0c6c3678232ed7378051dbf81ce0c878a4e3db382a7f6b2c560be1f1"
+  :registry "https://ghcr.io" :source-digest
+  "sha256:ed49bb54e48b75c1307a78e631f06c00af64412f4742f3487e63a416125961bb")
+ (:system "cache-protocol" :version "0.2.0" :index-digest
+  "sha256:cf01f6f9350d166522a11ce1c3e4d957d49b483607a20a24c508692326a2db8b"
+  :registry "https://ghcr.io")
+ (:system "cffi" :version "0.24.1" :index-digest
+  "sha256:220221154c70c974710bfd54db83e834b7573a542710519229623c1cbbf17a2e"
+  :registry "https://ghcr.io")
+ (:system "cl+ssl" :version "e9de2ca650137bc92d1ac32224165354b3bd820d"
+  :index-digest
+  "sha256:c029df06c1e939686fea9f7b2e143820a335b5e180a7a5af5fe4c7ae7805cd6f"
+  :registry "https://ghcr.io")
+ (:system "cl-idna" :version "0.1.0" :index-digest
+  "sha256:4a028ba5778531b25f7ac0d4f848d88da440cac02a2c2307ae003c005217e270"
+  :registry "https://ghcr.io")
+ (:system "cl-ppcre" :version "2.1.2" :index-digest
+  "sha256:87838d0bb421286e3e8797b5068f45750d1ff9c529af2758b5349731ea55ccdb"
+  :registry "https://ghcr.io")
+ (:system "cl-stack-ssl" :version "3.5.9.10" :index-digest
+  "sha256:865293947a006df2bc5eb8e068ede991c79cf7b6e5f98c010a376ae143bbd2b6"
+  :registry "https://ghcr.io")
+ (:system "cl-unicode" :version "0.1.7" :index-digest
+  "sha256:8416bb8e9a5f541464ed7fe6bd2c88ba022829b4e2dedb9392d6426f8655db47"
+  :registry "https://ghcr.io")
+ (:system "cl-utilities" :version "1.2.4" :index-digest
+  "sha256:b41ea91181ae4cdd84a2be569996ffc7724212666d459f23a0c321cc77d5ef06"
+  :registry "https://ghcr.io")
+ (:system "dissect" :version "1.0.0" :index-digest
+  "sha256:ad260c48c9d7e7551f83c25d859ac1ad1c708e24c11ef727ddc675658f1b1d2c"
+  :registry "https://ghcr.io")
+ (:system "encoding-protocol" :version "0.7.0" :index-digest
+  "sha256:70db1a8a3ee467aa0857cdfd150227bc901a6fb4376f21aa8bf0eb31bb3010c0"
+  :registry "https://ghcr.io")
+ (:system "flexi-streams" :version "1.0.20" :index-digest
+  "sha256:67ae099cdd9e2a27a9b46c3636b305a45efff21bf37bb835f04713607bb334e0"
+  :registry "https://ghcr.io")
+ (:system "io-protocol" :version "0.2.0" :index-digest
+  "sha256:695772d6371e63856c3f66f93920db43f08ddc3a42bf08d6788de581512eb186"
+  :registry "https://ghcr.io")
+ (:system "io-socket" :version "0.10.1" :index-digest
+  "sha256:731f4e7da2b9455c023ea430729fb67090d8e32aa3910bc63104ca3dbcffdb6f"
+  :registry "https://ghcr.io")
+ (:system "quri" :version "0.7.4" :index-digest
+  "sha256:7ea62f200ffcfa79011232e5fc90e354490b59d170b621c85d325adedfa9f95a"
+  :registry "https://ghcr.io")
+ (:system "rove" :version "0.13.3" :index-digest
+  "sha256:0091f1a087230a6e0b7f916c4a6305b4d601ed5ac44029f2b92a3eaed7a5b51e"
+  :registry "https://ghcr.io")
+ (:system "split-sequence" :version "2.0.1" :index-digest
+  "sha256:85f6207830083e9fb77b543d57f74e6babfdcef52fa6544bf7154d652c5c72c4"
+  :registry "https://ghcr.io")
+ (:system "trivial-features" :version "1.0" :index-digest
+  "sha256:065c5a762d8346b68c55d522577d611f5e084f8d0638e3217be822951a18009b"
+  :registry "https://ghcr.io")
+ (:system "trivial-gray-streams" :version "2.1" :index-digest
+  "sha256:3e24b9712a66f2325b95c553d2da0e975a3646751bb061076e1b3248e22a3534"
+  :registry "https://ghcr.io")
+ (:system "usocket" :version "0.9.0" :index-digest
+  "sha256:20d74ae1eeae322c28e5f417bfe5c30bf99c4abd50053207f073e2f4df7fe86d"
+  :registry "https://ghcr.io"))
+;;; the project files this lock was resolved from
+(:inputs
+ (("cache-parity.asd"
+   "sha256:64242d04abd12517aee5a600c51d20bbb162ddfa1ace278b4f09e8975084a008")))

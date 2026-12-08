@@ -1,6 +1,6 @@
 # cache-parity
 
-Interop canary: **[`cache-backend-redis`](https://github.com/egao1980/cache-backend-redis)** vs dockerized **Valkey** (Redis-compatible). Exercises `cache-get` / `cache-put` / `cache-incr` / `cache-cas`.
+Interop canary: **[`cache-backend-redis`](https://github.com/egao1980/cache-backend-redis)** vs dockerized **Valkey** (Redis-compatible). Exercises `cache-get` / `cache-put` / `cache-incr` / `cache-cas` (create-if-absent, `:ttl`, mismatch), non-ASCII keys and values, and error replies. The backend connects by itself (`with-redis-cache :host :port`); the same scenario runs on the in-memory cache, and Valkey must give the same answers.
 
 In-memory TTL and fake-RESP tests stay in `cache-protocol` / `cache-backend-redis`. This repo is **live interop** only.
 
