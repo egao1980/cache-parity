@@ -1,7 +1,7 @@
 (defsystem "cache-parity"
   :version "0.1.1"
   :description "Interop canary: cache-backend-redis vs dockerized Valkey/Redis"
-  :author "egao1980"
+  :author "Nikolai Matiushev"
   :license "MIT"
   :depends-on ((:version "cache-protocol" "0.2.0")
                (:version "cache-backend-redis" "0.3.0")
